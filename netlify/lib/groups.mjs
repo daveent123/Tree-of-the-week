@@ -50,6 +50,28 @@ export function memberOf(req, group) {
   return /^[\w-]{16,64}$/.test(id) ? idOf(`${group.id}:${id}`).slice(0, 24) : '';
 }
 
+// Who has opened a group lately, so it can say "3 of 5 of you". Each browser leaves a marker
+// holding only the date, and drops out after four weeks away or when it leaves the group.
+const DAY = 864e5, AWAY = 28 * DAY, MAX_MEMBERS = 200;
+
+export async function membersOf(store, group, me) {
+  const root = `${group.prefix}member/`, { blobs } = await store.list({ prefix: root }), members = new Set(), now = Date.now();
+  let seen = 0;
+  await Promise.all(blobs.map(async ({ key }) => {
+    const id = key.slice(root.length), at = (await store.getMetadata(key))?.metadata.at || 0;
+    if (id === me) seen = at;
+    if (now - at < AWAY) members.add(id);
+    else if (id !== me) await store.delete(key);
+  }));
+  if (me && (members.has(me) || members.size < MAX_MEMBERS)) {
+    if (now - seen > DAY) await store.set(root + me, '1', { metadata: { at: now } });
+    members.add(me);
+  }
+  return members;
+}
+
+export const leaveGroup = (store, group, me) => store.delete(`${group.prefix}member/${me}`);
+
 export async function createGroup(name) {
   const store = groups(), { blobs } = await store.list();
   if (blobs.length >= MAX_GROUPS) return null;
