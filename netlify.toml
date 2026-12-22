@@ -1,5 +1,6 @@
+# People see the pages on GitHub Pages. Netlify runs the gallery and sends visitors on.
 [build]
-  publish = "docs"
+  publish = "netlify/moved"
   command = "echo Nothing to build"
 
 [functions]
