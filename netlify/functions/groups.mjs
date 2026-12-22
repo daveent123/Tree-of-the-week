@@ -1,8 +1,8 @@
 // Start a group, or rename one you are in.
 // Set NEW_GROUPS to "off" on Netlify to stop new groups; existing ones carry on.
-import { cleanName, createGroup, findGroup, json, renameGroup } from '../lib/groups.mjs';
+import { anyOrigin, cleanName, createGroup, findGroup, json, renameGroup } from '../lib/groups.mjs';
 
-export default async req => {
+export default anyOrigin(async req => {
   if (Number(req.headers.get('content-length')) > 2000) return json({ error: 'too-big' }, 413);
   let body;
   try { body = await req.json(); } catch { return json({ error: 'bad-form' }, 400); }
@@ -21,9 +21,10 @@ export default async req => {
     return json({ name });
   }
   return json({ error: 'method' }, 405);
-};
+});
 
+// From another address, the browser's permission check counts as a request too
 export const config = {
   path: '/api/groups',
-  rateLimit: { windowLimit: 6, windowSize: 180, aggregateBy: ['ip', 'domain'] }
+  rateLimit: { windowLimit: 8, windowSize: 180, aggregateBy: ['ip', 'domain'] }
 };

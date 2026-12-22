@@ -8,6 +8,20 @@ const SECRET = /^[\w-]{10,64}$/;
 
 export const json = (body, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+
+// Lets the pages use the gallery from another address, such as GitHub Pages. Any site
+// may ask, because the group secret, not the address, decides who gets in. No cookies are used.
+export const anyOrigin = handler => async req => {
+  const res = req.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await handler(req);
+  res.headers.set('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') {
+    res.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE');
+    res.headers.set('Access-Control-Allow-Headers', 'content-type, x-group-code, x-member');
+    res.headers.set('Access-Control-Max-Age', '86400');
+  }
+  return res;
+};
+
 export const cleanName = v => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 const groups = () => getStore({ name: 'groups', consistency: 'strong' });
