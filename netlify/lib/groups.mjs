@@ -37,18 +37,27 @@ const isFirst = secret => {
 export async function findGroup(req) {
   let secret = '';
   try { secret = decodeURIComponent(req.headers.get('x-group-code') || ''); } catch { return null; }
-  if (!SECRET.test(secret)) return null;
+  return groupFor(secret);
+}
+
+export async function groupFor(secret) {
+  if (typeof secret !== 'string' || !SECRET.test(secret)) return null;
   const id = idOf(secret), saved = await groups().get(id, { type: 'json' }), first = isFirst(secret);
   if (!saved && !first) return null;
   return { id, name: saved?.name || 'Our group', prefix: first ? '' : `g/${id}/` };
 }
 
-// Who is asking. There are no accounts: each browser keeps its own random id, and
-// only a hash of it, different in every group, is stored.
-export function memberOf(req, group) {
+// Who is asking. Each browser keeps its own random id, and only a hash of it, different in
+// every group, is stored. Browsers saved with the same Google account share one id.
+export const browserId = req => {
   const id = req.headers.get('x-member') || '';
-  return /^[\w-]{16,64}$/.test(id) ? idOf(`${group.id}:${id}`).slice(0, 24) : '';
-}
+  return /^[\w-]{16,64}$/.test(id) ? id : '';
+};
+export const memberId = (group, id) => idOf(`${group.id}:${id}`).slice(0, 24);
+export const memberOf = (req, group) => {
+  const id = browserId(req);
+  return id && memberId(group, id);
+};
 
 // Who has opened a group lately, so it can say "3 of 5 of you". Each browser leaves a marker
 // holding only the date, and drops out after four weeks away or when it leaves the group.
@@ -71,6 +80,41 @@ export async function membersOf(store, group, me) {
 }
 
 export const leaveGroup = (store, group, me) => store.delete(`${group.prefix}member/${me}`);
+
+// Someone saved this browser to an account that already had an id, so what they did here as
+// one member becomes the other's. Safe to run again if it stops half way.
+export async function moveMember(store, group, from, to) {
+  const { blobs: photos } = await store.list({ prefix: `${group.prefix}thumb/` }), owners = new Map();
+  await inTurn(photos, async ({ key }) => {
+    const m = await store.getMetadata(key);
+    if (!m) return;
+    let owner = m.metadata.owner;
+    if (owner === from) {
+      const photo = await store.getWithMetadata(key, { type: 'arrayBuffer' });
+      if (!photo) return;
+      await store.set(key, photo.data, { metadata: { ...photo.metadata, owner: owner = to } });
+    }
+    owners.set(key.slice(`${group.prefix}thumb/`.length), owner);
+  });
+  const root = `${group.prefix}vote/`, { blobs: votes } = await store.list({ prefix: root }), keys = new Set(votes.map(v => v.key));
+  await inTurn(votes, async ({ key }) => {
+    const [week, id, voter] = key.slice(root.length).split('/'), own = owners.get(`${week}/${id}`) === to;
+    // Nobody can confirm their own photo, and each person has one say
+    if (voter === to && own) return store.delete(key);
+    if (voter !== from) return;
+    const target = `${root}${week}/${id}/${to}`;
+    if (!own && !keys.has(target)) {
+      const vote = await store.getWithMetadata(key);
+      if (vote) await store.set(target, vote.data, { metadata: vote.metadata });
+    }
+    await store.delete(key);
+  });
+  await leaveGroup(store, group, from);
+}
+
+async function inTurn(items, work, size = 25) {
+  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(work));
+}
 
 export async function createGroup(name) {
   const store = groups(), { blobs } = await store.list();

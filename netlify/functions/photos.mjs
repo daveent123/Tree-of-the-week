@@ -1,6 +1,7 @@
 // Photos for one group. Every request carries the secret from that group's invite link.
 import { getStore } from '@netlify/blobs';
 import { randomUUID } from 'node:crypto';
+import { googleId } from '../lib/google.mjs';
 import { anyOrigin, findGroup, json, memberOf, membersOf } from '../lib/groups.mjs';
 
 const MAX_FULL = 3_000_000, MAX_THUMB = 300_000, MAX_PER_WEEK = 60, MAX_PER_GROUP = 600, MAX_VOTES = 40;
@@ -53,7 +54,7 @@ async function list(store, group, week, me) {
   // First finder: whoever added the earliest photo that counts
   const first = all.findLast(p => p.status === 'confirmed');
   const photos = all.map(({ owner, ...shown }) => ({ ...shown, mine: !!me && owner === me, first: shown.id === first?.id }));
-  return json({ group: group.name, weeks, progress: progressOf(all, members), photos });
+  return json({ google: googleId(), group: group.name, weeks, progress: progressOf(all, members), photos });
 }
 
 async function vote(store, group, me, week, id, req) {
@@ -95,7 +96,7 @@ async function add(store, group, req, me) {
 
 export default anyOrigin(async req => {
   const group = await findGroup(req);
-  if (!group) return json({ error: 'group' }, 401);
+  if (!group) return json({ error: 'group', google: googleId() }, 401);
   const me = memberOf(req, group);
 
   const store = getStore({ name: 'gallery', consistency: 'strong' });
