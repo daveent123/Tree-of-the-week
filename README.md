@@ -30,7 +30,9 @@ The photos people upload are stored on Netlify, not in this repository.
 
 ## Changing the trees
 
-The trees are in the list called `T` in `docs/index.html`, in weekly order. There are six so far, and they repeat after the sixth week. The code that picks the tree (`const tree=`) has the number 6 written into it, so change that when you add trees.
+The trees are in the list called `T` in `docs/index.html`, in weekly order. There are ten so far, which lasts until 28 February 2027. After the last one the list starts again from holly, so add more trees before then. Always add to the end: changing the order would move trees that have already had their week.
+
+Each tree needs three photos in `docs`, named after its `id`: `alder.jpg`, `alder-close.jpg` and `alder-small.jpg`. If its name has a capital in the middle of a sentence, such as London plane, give it a `low` as well.
 
 ## Looking at it on your own computer
 
