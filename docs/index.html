@@ -94,7 +94,7 @@ const T=[
 {id:'holly',n:'Holly',l:'Ilex aquifolium',d:'A native evergreen, easy to spot now that most other trees are bare.',look:['Glossy dark green leaves. Lower ones are spiny, but those higher up are often smooth.','Red berries through winter. Only female trees carry them.'],mix:'Holm oak, which can have spiny leaves but is greyish and felted underneath.',
   tree:{alt:"A holly tree on an open hillside under a blue sky",by:"Kieran Roy Powell",from:'https://www.inaturalist.org/observations/332164795',cc0:0,at:'50% 35%'},
   close:{alt:"Holly twig with spiny, glossy leaves and red berries",by:"olmagon",from:'https://www.inaturalist.org/observations/330877220',cc0:0}},
-{id:'pine',n:'Scots pine',l:'Pinus sylvestris',d:'The only pine native to the UK, planted widely well beyond the Highlands.',look:['Blue-green needles, slightly twisted and always in pairs.','Orange-red bark on the upper trunk, darker and cracked lower down.'],mix:'Corsican pine, which has longer needles and grey-brown bark all the way up.',
+{id:'pine',n:'Scots pine',low:'Scots pine',l:'Pinus sylvestris',d:'The only pine native to the UK, planted widely well beyond the Highlands.',look:['Blue-green needles, slightly twisted and always in pairs.','Orange-red bark on the upper trunk, darker and cracked lower down.'],mix:'Corsican pine, which has longer needles and grey-brown bark all the way up.',
   tree:{alt:"A tall Scots pine above other trees, lit by low sun",by:"Sandy Rae",from:'https://www.inaturalist.org/observations/414324217',cc0:0,at:'50% 30%'},
   close:{alt:"Scots pine needles and a closed cone",by:"Stephen James McWilliam",from:'https://www.inaturalist.org/observations/141702066',cc0:1}},
 {id:'birch',n:'Silver birch',l:'Betula pendula',d:'Common in parks, streets, heaths and young woodland.',look:['White, papery bark with dark diamond-shaped cracks towards the base.','Fine, drooping twigs with small warts.'],mix:'Downy birch, which has softly hairy twigs and lacks the dark diamonds.',
@@ -108,13 +108,25 @@ const T=[
   close:{alt:"A long, pointed beech bud beside a dead leaf",by:"Henry Miller",from:'https://www.inaturalist.org/observations/265736047',cc0:0}},
 {id:'hazel',n:'Hazel',l:'Corylus avellana',d:'One of the first trees to flower, often while there is still frost about.',look:['Long yellow catkins hanging in small bunches.','Tiny red female flowers poking out of green buds. Look closely.'],mix:'Alder, which has catkins too, but also carries small woody cones.',
   tree:{alt:"Yellow hazel catkins against a blue sky",by:"timharris",from:'https://www.inaturalist.org/observations/263884609',cc0:0,at:'50% 45%'},
-  close:{alt:"A tiny red hazel flower on a green bud",by:"Nick Butcher",from:'https://www.inaturalist.org/observations/339277647',cc0:0}}];
+  close:{alt:"A tiny red hazel flower on a green bud",by:"Nick Butcher",from:'https://www.inaturalist.org/observations/339277647',cc0:0}},
+{id:'plane',n:'London plane',low:'London plane',l:'Platanus × hispanica',d:'A tough hybrid, widely planted along city streets and in parks.',look:['Bark that flakes off in plates, leaving a patchwork of cream, olive and grey.','Spiky brown balls hanging on long stalks through winter.'],mix:'Sycamore, which has similar leaves but green buds in opposite pairs, and no hanging balls.',
+  tree:{alt:"A tall, bare London plane in a park under a deep blue sky",by:"Daniel Cahen",from:'https://www.inaturalist.org/observations/263657466',cc0:0,at:'50% 45%'},
+  close:{alt:"London plane bark with patches of cream, olive, grey and brown",by:"Stephen James McWilliam",from:'https://www.inaturalist.org/observations/331465164',cc0:1}},
+{id:'monkey-puzzle',n:'Monkey puzzle',l:'Araucaria araucana',d:'An evergreen from Chile and Argentina, planted here in parks and gardens.',look:['Stiff, glossy, triangular leaves with sharp tips, packed all the way round each branch.','Branches jutting out from the trunk in tiers. Older trees often have a bare trunk below.'],mix:'Very little else in the UK. The sharp, overlapping leaves give it away.',
+  tree:{alt:"A monkey puzzle with a bare trunk and a wide, domed crown on a grassy slope",by:"Zoe Coombes",from:'https://www.inaturalist.org/observations/146631501',cc0:0,at:'50% 45%'},
+  close:{alt:"The tip of a monkey puzzle branch, covered in overlapping pointed leaves",by:"Abigail Luxford-Noyes",from:'https://www.inaturalist.org/observations/105435365',cc0:0}},
+{id:'cedar',n:'Cedar of Lebanon',low:'cedar of Lebanon',l:'Cedrus libani',d:'A big evergreen, most often seen in parks and the grounds of large old houses.',look:['Branches spreading in wide, flat layers.','Short, dark grey-green needles in tufts along the twigs.','Barrel-shaped cones that sit upright on the branches.'],mix:'Atlas cedar, whose branch tips usually point up, and deodar, whose tips droop.',
+  tree:{alt:"A cedar of Lebanon with flat layers of branches, lit by low winter sun",by:"Zo Clark",from:'https://www.inaturalist.org/observations/104897975',cc0:0,at:'50% 45%'},
+  close:{alt:"Tufts of grey-green cedar of Lebanon needles",by:"philippthompson",from:'https://www.inaturalist.org/observations/148973428',cc0:1}},
+{id:'alder',n:'Alder',l:'Alnus glutinosa',d:'It likes wet ground, so try riverbanks, ponds and lakesides.',look:['Small, dark, woody cones left on the bare twigs from last year.','Long catkins, reddish-purple at first and yellow once they open.','Purple buds on short stalks.'],mix:'Italian alder, which has bigger cones and smoother bark.',
+  tree:{alt:"An alder without leaves on a grassy field under a blue sky",by:"Jan Sheppard",from:'https://www.inaturalist.org/observations/69981736',cc0:0,at:'50% 60%'},
+  close:{alt:"Yellow alder catkins hanging beside small dark cones",by:"Steve Milsom",from:'https://www.inaturalist.org/observations/263996663',cc0:1}}];
 
-for(const t of T)t.low=t.id==='pine'?t.n:t.n.toLowerCase();
+for(const t of T)t.low||=t.n.toLowerCase();
 const credit=p=>`<a href="${p.from}">${p.by}</a>, ${p.cc0?'<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>':'<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'}`;
 const DAY=864e5,now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),since=(now.getDay()+6)%7,mon=today-since*DAY;
 const base=Math.round((mon-Date.UTC(2026,11,21))/(7*DAY)),left=7-since;
-const tree=w=>T[((base+w)%6+6)%6],key=w=>new Date(mon+w*7*DAY).toISOString().slice(0,10);
+const tree=w=>T[((base+w)%T.length+T.length)%T.length],key=w=>new Date(mon+w*7*DAY).toISOString().slice(0,10);
 const day=(w,m='long')=>new Date(mon+w*7*DAY).toLocaleDateString('en-GB',{day:'numeric',month:m,timeZone:'UTC'});
 const plural=(n,s)=>`${n} ${s}${n===1?'':'s'}`;
 
