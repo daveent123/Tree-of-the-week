@@ -1,8 +1,16 @@
-// Start a group, or rename one you are in.
+// Start a group, or rename or leave one you are in.
 // Set NEW_GROUPS to "off" on Netlify to stop new groups; existing ones carry on.
-import { anyOrigin, cleanName, createGroup, findGroup, json, renameGroup } from '../lib/groups.mjs';
+import { getStore } from '@netlify/blobs';
+import { anyOrigin, cleanName, createGroup, findGroup, json, leaveGroup, memberOf, renameGroup } from '../lib/groups.mjs';
 
 export default anyOrigin(async req => {
+  // Leaving only stops this browser being counted. The group and its photos stay as they are.
+  if (req.method === 'DELETE') {
+    const group = await findGroup(req), me = group && memberOf(req, group);
+    if (!me) return json({ error: 'group' }, 401);
+    await leaveGroup(getStore({ name: 'gallery', consistency: 'strong' }), group, me);
+    return json({ left: true });
+  }
   if (Number(req.headers.get('content-length')) > 2000) return json({ error: 'too-big' }, 413);
   let body;
   try { body = await req.json(); } catch { return json({ error: 'bad-form' }, 400); }

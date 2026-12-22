@@ -1,7 +1,7 @@
 // Photos for one group. Every request carries the secret from that group's invite link.
 import { getStore } from '@netlify/blobs';
 import { randomUUID } from 'node:crypto';
-import { anyOrigin, findGroup, json, memberOf } from '../lib/groups.mjs';
+import { anyOrigin, findGroup, json, memberOf, membersOf } from '../lib/groups.mjs';
 
 const MAX_FULL = 3_000_000, MAX_THUMB = 300_000, MAX_PER_WEEK = 60, MAX_PER_GROUP = 600, MAX_VOTES = 40;
 const WEEK = /^\d{4}-\d{2}-\d{2}$/, ID = /^\d{13}-[0-9a-f-]{36}$/;
@@ -24,6 +24,13 @@ async function votesFor(store, group, week, me) {
   return byPhoto;
 }
 
+// How the group is doing this week. People are counted, not photos, and only finds that count.
+function progressOf(photos, members) {
+  const person = p => p.owner || `name:${p.who}`, people = status => new Set(photos.filter(p => p.status === status).map(person));
+  const found = people('confirmed'), waiting = [...people('waiting')].filter(x => !found.has(x));
+  return { found: found.size, waiting: waiting.length, members: new Set([...members, ...photos.map(person)]).size };
+}
+
 async function list(store, group, week, me) {
   const root = `${group.prefix}thumb/`, { blobs } = await store.list({ prefix: root });
   const weeks = {}, ids = [];
@@ -32,14 +39,21 @@ async function list(store, group, week, me) {
     weeks[w] = (weeks[w] || 0) + 1;
     if (w === week) ids.push(id);
   }
-  const votes = WEEK.test(week || '') ? await votesFor(store, group, week, me) : {};
-  const photos = await Promise.all(ids.map(async id => {
+  // Counting people is an extra: if it fails, the photos still show
+  const [votes, members] = await Promise.all([
+    WEEK.test(week || '') ? votesFor(store, group, week, me) : {},
+    membersOf(store, group, me).catch(() => [])
+  ]);
+  const all = (await Promise.all(ids.map(async id => {
     const m = await store.getMetadata(`${root}${week}/${id}`);
     if (!m) return null;
-    const { owner, ...shown } = m.metadata, v = (votes[id] || []).sort((a, b) => a.at - b.at);
-    return { id, week, ...shown, mine: !!me && owner === me, votes: v, status: statusOf(v) };
-  }));
-  return json({ group: group.name, weeks, photos: photos.filter(Boolean).sort((a, b) => b.at - a.at) });
+    const v = (votes[id] || []).sort((a, b) => a.at - b.at);
+    return { id, week, ...m.metadata, votes: v, status: statusOf(v) };
+  }))).filter(Boolean).sort((a, b) => b.at - a.at);
+  // First finder: whoever added the earliest photo that counts
+  const first = all.findLast(p => p.status === 'confirmed');
+  const photos = all.map(({ owner, ...shown }) => ({ ...shown, mine: !!me && owner === me, first: shown.id === first?.id }));
+  return json({ group: group.name, weeks, progress: progressOf(all, members), photos });
 }
 
 async function vote(store, group, me, week, id, req) {

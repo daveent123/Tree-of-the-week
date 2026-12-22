@@ -12,6 +12,9 @@ GitHub hosts the pages. The groups and photos are on Netlify, so **don't delete 
 - Upcoming trees stay hidden. Previous weeks can be opened from the bottom of the tree page.
 - Anyone can start a group and send round its invite link. There are no accounts. **Anyone with the link can see, add and remove photos**, so treat it like a password. If everyone loses the link, there is no way back into the group.
 - A find counts once at least one other person in the group confirms it. A single "wrong" means it doesn't count. Votes can be taken back.
+- The first finder is whoever added the earliest photo that counts. If an earlier photo is confirmed later, the mark moves to it.
+- "3 of 5 of you" counts people with a find that counts, out of everyone who has opened the group in the last four weeks. There are no accounts, so it really counts phones and browsers: someone who uses two counts twice. Leaving a group takes you out of the count. Each browser leaves only a scrambled id and a date.
+- A share card is made on the phone from your own photo. It never carries the invite link, the group's name or anyone's name.
 
 ## What's in here
 
@@ -19,9 +22,9 @@ GitHub hosts the pages. The groups and photos are on Netlify, so **don't delete 
 | --- | --- |
 | `docs/index.html` | The whole app that people see: layout, styling, tree text and page code |
 | `docs/*.jpg` | Tree photos. Each tree has a main photo, a `-close` and a `-small` version |
-| `netlify/functions/groups.mjs` | Starts and renames groups |
-| `netlify/functions/photos.mjs` | Stores, lists and removes photos, and handles confirmations |
-| `netlify/lib/groups.mjs` | Shared code that checks which group someone belongs to |
+| `netlify/functions/groups.mjs` | Starts, renames and leaves groups |
+| `netlify/functions/photos.mjs` | Stores, lists and removes photos, handles confirmations, and works out group progress and the first finder |
+| `netlify/lib/groups.mjs` | Shared code that checks which group someone belongs to and counts its members |
 | `netlify/moved/index.html` | The page at the old Netlify address, which sends people to the live site |
 | `netlify.toml` | Netlify settings |
 | `package.json`, `package-lock.json` | The one library the app uses, for Netlify's storage |
