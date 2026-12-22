@@ -2,9 +2,9 @@
 
 A small hobby web app. Each week features one tree. You go out, find one, photograph it and share the photo with your group.
 
-Live site: https://treeoftheweek.netlify.app
+Live site: https://daveent123.github.io/Tree-of-the-week/
 
-The pages can also be hosted by GitHub, at https://daveent123.github.io/Tree-of-the-week/. Both addresses use the same groups and photos, which stay on Netlify.
+GitHub hosts the pages. The groups and photos are on Netlify, so **don't delete the Netlify project**. Its old address, https://treeoftheweek.netlify.app, sends people to the live site, and old invite links still work.
 
 ## How it works
 
@@ -22,6 +22,7 @@ The pages can also be hosted by GitHub, at https://daveent123.github.io/Tree-of-
 | `netlify/functions/groups.mjs` | Starts and renames groups |
 | `netlify/functions/photos.mjs` | Stores, lists and removes photos, and handles confirmations |
 | `netlify/lib/groups.mjs` | Shared code that checks which group someone belongs to |
+| `netlify/moved/index.html` | The page at the old Netlify address, which sends people to the live site |
 | `netlify.toml` | Netlify settings |
 | `package.json`, `package-lock.json` | The one library the app uses, for Netlify's storage |
 
@@ -48,6 +49,8 @@ The pages find the gallery through the `API` line in `docs/index.html`. If the g
 Each browser remembers its groups separately for each address. Someone moving to a new address needs to open their invite link there once, and is treated as a new person there: their earlier photos no longer show as their own.
 
 ## Netlify
+
+To send visitors from the old address somewhere else, change the address in `netlify/moved/index.html`. To bring the full pages back there, set `publish` in `netlify.toml` to `docs`. Either one needs a Netlify update.
 
 Two settings are kept as environment variables on Netlify. Never put their values in this repository.
 
