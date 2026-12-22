@@ -2,6 +2,11 @@
   "name": "tree-of-the-week",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
-  "dependencies": { "@netlify/blobs": "11.1.15" }
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.15",
+    "jose": "6.3.1"
+  }
 }
