@@ -1,0 +1,55 @@
+# Tree of the Week
+
+A small hobby web app. Each week features one tree. You go out, find one, photograph it and share the photo with your group.
+
+Live site: https://treeoftheweek.netlify.app
+
+## How it works
+
+- Every group gets the same tree each week. Weeks start on Monday, and the first was 21 December 2026.
+- Upcoming trees stay hidden. Previous weeks can be opened from the bottom of the tree page.
+- Anyone can start a group and send round its invite link. There are no accounts. **Anyone with the link can see, add and remove photos**, so treat it like a password. If everyone loses the link, there is no way back into the group.
+- A find counts once at least one other person in the group confirms it. A single "wrong" means it doesn't count. Votes can be taken back.
+
+## What's in here
+
+| File or folder | What it does |
+| --- | --- |
+| `public/index.html` | The whole app that people see: layout, styling, tree text and page code |
+| `public/*.jpg` | Tree photos. Each tree has a main photo, a `-close` and a `-small` version |
+| `netlify/functions/groups.mjs` | Starts and renames groups |
+| `netlify/functions/photos.mjs` | Stores, lists and removes photos, and handles confirmations |
+| `netlify/lib/groups.mjs` | Shared code that checks which group someone belongs to |
+| `netlify.toml` | Netlify settings |
+| `package.json`, `package-lock.json` | The one library the app uses, for Netlify's storage |
+
+The photos people upload are stored on Netlify, not in this repository.
+
+## Changing the trees
+
+The trees are in the list called `T` in `public/index.html`, in weekly order. There are six so far, and they repeat after the sixth week. The code that picks the tree (`const tree=`) has the number 6 written into it, so change that when you add trees.
+
+## Looking at it on your own computer
+
+With Python installed, run this from the main folder, then open http://localhost:8000:
+
+    python3 -m http.server 8000 --directory public
+
+This shows the tree pages only. Groups and photo uploads need Netlify.
+
+## Netlify
+
+Two settings are kept as environment variables on Netlify. Never put their values in this repository.
+
+| Variable | What it does |
+| --- | --- |
+| `GROUP_CODE` | The secret for the very first group. Keep it, or that group's invite link stops working |
+| `NEW_GROUPS` | Set to `off`, then redeploy, to stop anyone starting new groups. Existing groups carry on |
+
+Changing code here **does not** update the live site. This repository isn't connected to Netlify on purpose: each live update uses 15 of the free plan's 300 monthly credits, and the site goes offline if they run out. Make several changes, then update once.
+
+## Pictures
+
+No AI art, including artwork drawn in code. Use real photos with a licence that allows reuse.
+
+The current photos are from iNaturalist, under CC BY 4.0 or CC0. The photographers are credited in the app, and those credits need to stay.
