@@ -1,7 +1,7 @@
 // Photos for one group. Every request carries the secret from that group's invite link.
 import { getStore } from '@netlify/blobs';
 import { randomUUID } from 'node:crypto';
-import { findGroup, json, memberOf } from '../lib/groups.mjs';
+import { anyOrigin, findGroup, json, memberOf } from '../lib/groups.mjs';
 
 const MAX_FULL = 3_000_000, MAX_THUMB = 300_000, MAX_PER_WEEK = 60, MAX_PER_GROUP = 600, MAX_VOTES = 40;
 const WEEK = /^\d{4}-\d{2}-\d{2}$/, ID = /^\d{13}-[0-9a-f-]{36}$/;
@@ -79,7 +79,7 @@ async function add(store, group, req, me) {
   return json({ id, week, at }, 201);
 }
 
-export default async req => {
+export default anyOrigin(async req => {
   const group = await findGroup(req);
   if (!group) return json({ error: 'group' }, 401);
   const me = memberOf(req, group);
@@ -109,9 +109,10 @@ export default async req => {
     return json({ removed: id });
   }
   return json({ error: 'method' }, 405);
-};
+});
 
+// From another address, each photo takes two requests: the browser's permission check, then the photo
 export const config = {
   path: ['/api/photos', '/api/photos/:kind/:week/:id'],
-  rateLimit: { windowLimit: 200, windowSize: 60, aggregateBy: ['ip', 'domain'] }
+  rateLimit: { windowLimit: 400, windowSize: 60, aggregateBy: ['ip', 'domain'] }
 };

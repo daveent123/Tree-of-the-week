@@ -4,6 +4,8 @@ A small hobby web app. Each week features one tree. You go out, find one, photog
 
 Live site: https://treeoftheweek.netlify.app
 
+The pages can also be hosted by GitHub, at https://daveent123.github.io/Tree-of-the-week/. Both addresses use the same groups and photos, which stay on Netlify.
+
 ## How it works
 
 - Every group gets the same tree each week. Weeks start on Monday, and the first was 21 December 2026.
@@ -15,8 +17,8 @@ Live site: https://treeoftheweek.netlify.app
 
 | File or folder | What it does |
 | --- | --- |
-| `public/index.html` | The whole app that people see: layout, styling, tree text and page code |
-| `public/*.jpg` | Tree photos. Each tree has a main photo, a `-close` and a `-small` version |
+| `docs/index.html` | The whole app that people see: layout, styling, tree text and page code |
+| `docs/*.jpg` | Tree photos. Each tree has a main photo, a `-close` and a `-small` version |
 | `netlify/functions/groups.mjs` | Starts and renames groups |
 | `netlify/functions/photos.mjs` | Stores, lists and removes photos, and handles confirmations |
 | `netlify/lib/groups.mjs` | Shared code that checks which group someone belongs to |
@@ -27,15 +29,23 @@ The photos people upload are stored on Netlify, not in this repository.
 
 ## Changing the trees
 
-The trees are in the list called `T` in `public/index.html`, in weekly order. There are six so far, and they repeat after the sixth week. The code that picks the tree (`const tree=`) has the number 6 written into it, so change that when you add trees.
+The trees are in the list called `T` in `docs/index.html`, in weekly order. There are six so far, and they repeat after the sixth week. The code that picks the tree (`const tree=`) has the number 6 written into it, so change that when you add trees.
 
 ## Looking at it on your own computer
 
 With Python installed, run this from the main folder, then open http://localhost:8000:
 
-    python3 -m http.server 8000 --directory public
+    python3 -m http.server 8000 --directory docs
 
 This shows the tree pages only. Groups and photo uploads need Netlify.
+
+## GitHub Pages
+
+GitHub publishes the `docs` folder of the `main` branch. In the repository, go to Settings, then Pages. Under "Build and deployment", set Source to "Deploy from a branch", then choose `main` and `/docs`. After that, every change merged into `main` updates the GitHub address by itself, at no cost in Netlify credits.
+
+The pages find the gallery through the `API` line in `docs/index.html`. If the gallery ever moves off treeoftheweek.netlify.app, change it there.
+
+Each browser remembers its groups separately for each address. Someone moving to a new address needs to open their invite link there once, and is treated as a new person there: their earlier photos no longer show as their own.
 
 ## Netlify
 
@@ -46,7 +56,7 @@ Two settings are kept as environment variables on Netlify. Never put their value
 | `GROUP_CODE` | The secret for the very first group. Keep it, or that group's invite link stops working |
 | `NEW_GROUPS` | Set to `off`, then redeploy, to stop anyone starting new groups. Existing groups carry on |
 
-Changing code here **does not** update the live site. This repository isn't connected to Netlify on purpose: each live update uses 15 of the free plan's 300 monthly credits, and the site goes offline if they run out. Make several changes, then update once.
+Changing code here **does not** update the Netlify site or the gallery functions. This repository isn't connected to Netlify on purpose: each live update uses 15 of the free plan's 300 monthly credits, and the site goes offline if they run out. Make several changes, then update once.
 
 ## Pictures
 
